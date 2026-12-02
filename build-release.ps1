@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 AutoClose contributors
+# See the repository LICENSE file for the complete license text.
+
 param(
     [ValidatePattern('^[A-Za-z0-9_.-]{1,100}$')]
     [string]$GithubOwner = 'worlt',
