@@ -1,10 +1,18 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 AutoClose contributors
+ * See the repository LICENSE file for the complete license text.
+ */
+
 package com.autoclose.timer;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -61,6 +69,31 @@ final class LaunchableAppsRepository {
         }
         Collections.sort(apps, (left, right) -> String.CASE_INSENSITIVE_ORDER.compare(left.label, right.label));
         return apps;
+    }
+
+    /** Queries only this app, using the same launcher icon as the application list when available. */
+    Drawable loadIcon(String packageName) {
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(packageName);
+        try {
+            for (ResolveInfo info : packageManager.queryIntentActivities(launcher, 0)) {
+                if (info.getIconResource() == 0) continue;
+                Drawable icon = info.loadIcon(packageManager);
+                if (isCustomIcon(icon)) return icon;
+            }
+        } catch (RuntimeException ignored) { }
+        try {
+            ApplicationInfo app = packageManager.getApplicationInfo(packageName, 0);
+            if (app.icon == 0) return null;
+            Drawable icon = packageManager.getApplicationIcon(app);
+            return isCustomIcon(icon) ? icon : null;
+        } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private boolean isCustomIcon(Drawable icon) {
+        return icon != null && (Build.VERSION.SDK_INT < 30 || !packageManager.isDefaultApplicationIcon(icon));
     }
 
     private void excludeDefaultHomeApp(Set<String> excludedPackages) {

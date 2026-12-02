@@ -1,6 +1,16 @@
-package com.autoclose.timer;
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 AutoClose contributors
+ * See the repository LICENSE file for the complete license text.
+ */
+
+package com.autoclose.timer.data.schedule;
 
 import android.content.SharedPreferences;
+
+import com.autoclose.timer.domain.schedule.ScheduleRepository;
+import com.autoclose.timer.domain.schedule.ScheduledTask;
+import com.autoclose.timer.domain.schedule.StopBackend;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -8,30 +18,19 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Persisted countdowns; each selected app owns an independent deadline. */
-final class ScheduledTask {
-    static final String PREF_KEY = "scheduled_tasks_v2";
+/** SharedPreferences/JSON adapter for schedule persistence; keeps the existing on-device schema. */
+final class SharedPreferencesScheduleRepository implements ScheduleRepository {
+    private static final String PREF_KEY = "scheduled_tasks_v2";
 
-    final String packageName;
-    final String label;
-    final long endElapsed;
-    final long endWall;
-    final String backend;
-    final int bootCount;
+    private final SharedPreferences preferences;
 
-    ScheduledTask(String packageName, String label, long endElapsed, long endWall,
-                  String backend, int bootCount) {
-        this.packageName = packageName;
-        this.label = label;
-        this.endElapsed = endElapsed;
-        this.endWall = endWall;
-        this.backend = backend;
-        this.bootCount = bootCount;
+    SharedPreferencesScheduleRepository(SharedPreferences preferences) {
+        this.preferences = preferences;
     }
 
-    static List<ScheduledTask> load(SharedPreferences prefs) {
+    @Override public List<ScheduledTask> load() {
         List<ScheduledTask> tasks = new ArrayList<>();
-        String raw = prefs.getString(PREF_KEY, "[]");
+        String raw = preferences.getString(PREF_KEY, "[]");
         try {
             JSONArray array = new JSONArray(raw);
             for (int i = 0; i < array.length(); i++) {
@@ -41,16 +40,17 @@ final class ScheduledTask {
                 String label = item.optString("label", packageName);
                 long endElapsed = item.optLong("endElapsed", 0L);
                 long endWall = item.optLong("endWall", 0L);
-                String backend = item.optString("backend", TimerService.BACKEND_SHIZUKU);
+                String backend = item.optString("backend", StopBackend.SHIZUKU);
                 int boot = item.optInt("boot", -1);
                 if (packageName.isEmpty() || endElapsed <= 0L) continue;
-                tasks.add(new ScheduledTask(packageName, label, endElapsed, endWall, backend, boot));
+                long pausedRemainingMs = item.optLong("pausedRemainingMs", -1L);
+                tasks.add(new ScheduledTask(packageName, label, endElapsed, endWall, backend, boot, pausedRemainingMs));
             }
         } catch (Exception ignored) { }
         return tasks;
     }
 
-    static void save(SharedPreferences prefs, List<ScheduledTask> tasks) {
+    @Override public void save(List<ScheduledTask> tasks) {
         JSONArray array = new JSONArray();
         for (ScheduledTask task : tasks) {
             JSONObject item = new JSONObject();
@@ -61,9 +61,10 @@ final class ScheduledTask {
                 item.put("endWall", task.endWall);
                 item.put("backend", task.backend);
                 item.put("boot", task.bootCount);
+                if (task.isPaused()) item.put("pausedRemainingMs", task.pausedRemainingMs);
                 array.put(item);
             } catch (Exception ignored) { }
         }
-        prefs.edit().putString(PREF_KEY, array.toString()).apply();
+        preferences.edit().putString(PREF_KEY, array.toString()).apply();
     }
 }

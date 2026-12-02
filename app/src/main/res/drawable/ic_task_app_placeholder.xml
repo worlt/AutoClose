@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2026 AutoClose contributors. See repository LICENSE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp" android:height="36dp" android:viewportWidth="36" android:viewportHeight="36">
+    <path android:fillColor="#FF302D55" android:pathData="M9,0H27Q36,0 36,9V27Q36,36 27,36H9Q0,36 0,27V9Q0,0 9,0Z" />
+    <path android:fillColor="#FFB7ADFF" android:pathData="M10,10h7v7h-7z M19,10h7v7h-7z M10,19h7v7h-7z M19,19h7v7h-7z" />
+</vector>

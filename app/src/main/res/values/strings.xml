@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only; Copyright (C) 2026 AutoClose contributors. See repository LICENSE. -->
 <resources>
     <string name="app_name">定时停止</string>
+    <string name="background_guide_title">建议允许后台运行</string>
+    <string name="background_guide_message">切换到游戏或视频后，手机可能会暂停「定时停止」，导致任务到点没执行。建议点「去设置」，在本应用的系统设置里找到「电池」或「后台运行」，选择「无限制」。\n\n不同手机的菜单名称可能不同。也可以稍后从「设置 → 后台运行」进入。</string>
+    <string name="background_guide_later">稍后</string>
+    <string name="background_guide_open">去设置</string>
+    <string name="background_settings_hint">建议将本应用的电池或后台运行设为「无限制」，避免切到目标应用或锁屏后倒计时被系统暂停。不同手机的菜单名称可能不同。</string>
+    <string name="background_settings_unavailable">无法直接打开，请到系统设置 → 应用 → 定时停止，查看电池或后台运行选项。</string>
 </resources>
