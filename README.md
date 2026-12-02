@@ -30,7 +30,7 @@
 需要 JDK 17 或更新版本，以及 Android SDK（compile SDK 35）。
 
 - 日常调试：`build.ps1`，输出 `app/build/outputs/apk/debug/app-debug.apk`。
-- 正式签名包：如果还没有正式签名密钥，可在 PowerShell 中运行 `keytool -genkeypair -v -keystore "$env:USERPROFILE\autoclose-release.jks" -alias autoclose -keyalg RSA -keysize 4096 -validity 10000`，按提示创建密钥；文件放在项目目录之外。然后运行 `./build-release.ps1 -GithubOwner "仓库所有者" -GithubRepository "仓库名"`。脚本会安全提示输入密钥口令，并运行单元测试、Release lint 和 Release 构建；签名包输出到 `app/build/outputs/apk/release/app-release.apk`。
+- 正式签名包：如果还没有正式签名密钥，可在 PowerShell 中运行 `keytool -genkeypair -v -keystore "$env:USERPROFILE\autoclose-release.jks" -alias autoclose -keyalg RSA -keysize 4096 -validity 10000`，按提示创建密钥；文件放在项目目录之外。然后运行 `./build-release.ps1`（本项目默认写入 `worlt/AutoClose` 更新源）。脚本会安全提示输入密钥口令，并运行单元测试、Release lint 和 Release 构建；签名包输出到 `app/build/outputs/apk/release/app-release.apk`。
 - Release 签名密钥必须长期保密并另行备份。以后所有升级包都必须继续使用同一密钥；密钥丢失后，已安装的用户将无法通过应用内更新升级。
 - 如果设备当前安装的是以前的 Debug 包，而正式版改用新的 Release 签名，Android 会因签名不同拒绝覆盖。首次安装正式版前需要卸载旧 Debug 版（会清除本机应用数据）。从首个 Release 开始，持续使用同一 Release 密钥升级即可保留应用数据。
 
@@ -38,9 +38,9 @@
 
 设置页的“检查 GitHub 更新”使用公开 GitHub 仓库的最新稳定 Release。Release 需要有版本标签（例如 `v1.0.2`）和一个 APK 附件；APK 的 `versionName` 应与标签一致，且 `versionCode` 必须高于已发布版本。检查时不需要 GitHub Token，也不支持私有仓库。
 
-构建签名包时，Owner / Repository 通过 `-GithubOwner` 和 `-GithubRepository` 写入应用配置。更新器会在后台访问 GitHub Releases、下载 Release APK、校验 SHA-256（GitHub 提供时）、包名、版本号与签名，然后交给 Android 系统显示用户确认安装。应用不会静默安装，也不会绕过 Android 的安装权限设置。
+正式包默认连接公开仓库 [`worlt/AutoClose`](https://github.com/worlt/AutoClose)。更新器会在后台访问 GitHub Releases、下载 Release APK、校验 SHA-256（GitHub 提供时）、包名、版本号与签名，然后交给 Android 系统显示用户确认安装。应用不会静默安装，也不会绕过 Android 的安装权限设置。
 
-**本地项目当前没有 Git 远程地址，因此还没有绑定实际 GitHub 仓库。** 在取得仓库地址并正式发布 APK 前，设置页会提示尚未配置更新仓库；提供仓库 Owner/名称后即可将其写入正式包。
+首次安装正式版前，请注意 Debug 包和正式签名包使用不同签名，Android 会拒绝直接覆盖安装；卸载 Debug 包会清除本机应用数据。从首个正式版开始，后续升级须始终使用同一个正式签名密钥。
 
 ## 重要限制
 

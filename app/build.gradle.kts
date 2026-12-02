@@ -13,8 +13,8 @@ android {
         versionName = "1.0.1"
         testInstrumentationRunner = "android.test.runner.AndroidJUnitRunner"
 
-        val githubOwner = providers.gradleProperty("githubOwner").orElse("").get()
-        val githubRepository = providers.gradleProperty("githubRepository").orElse("").get()
+        val githubOwner = providers.gradleProperty("githubOwner").orElse("worlt").get()
+        val githubRepository = providers.gradleProperty("githubRepository").orElse("AutoClose").get()
         buildConfigField("String", "GITHUB_OWNER", "\"${githubOwner.escapeBuildConfig()}\"")
         buildConfigField("String", "GITHUB_REPOSITORY", "\"${githubRepository.escapeBuildConfig()}\"")
     }
