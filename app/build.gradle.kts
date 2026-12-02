@@ -1,3 +1,9 @@
+/*
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Copyright (C) 2026 AutoClose contributors
+ * See the repository LICENSE file for the complete license text.
+ */
+
 plugins { id("com.android.application") }
 
 android {
@@ -9,8 +15,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // The first signed release is newer than the earlier 1.0.0 debug build.
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         testInstrumentationRunner = "android.test.runner.AndroidJUnitRunner"
 
         val githubOwner = providers.gradleProperty("githubOwner").orElse("worlt").get()
@@ -44,6 +50,12 @@ android {
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
+
+                // Keep the APK installable by the widest range of Android verifiers.
+                // v1 is legacy compatibility; v2/v3 provide stronger modern verification.
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
