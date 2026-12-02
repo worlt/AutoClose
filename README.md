@@ -2,6 +2,15 @@
 
 一个本地运行的 Android MVP：选择一个或多个桌面应用，为每个应用建立独立倒计时，到点后发送 Android force-stop 命令。任务可分别调整或移除。停止后仍可手动重新打开，不会设置应用屏蔽或使用限制。
 
+## 界面预览
+
+<p align="center">
+  <img src="screenshots/tasks.png" alt="定时任务页面" width="30%">
+  <img src="screenshots/apps.png" alt="选择应用页面" width="30%">
+  <img src="screenshots/settings.png" alt="执行方式与设置页面" width="30%">
+</p>
+
+
 ## 执行模式
 
 - **Shizuku（默认）**：需要单独安装并启动 Shizuku，再授予本应用 Shizuku 权限。未 Root 的 Android 11+ 手机可按 Shizuku 指引使用无线调试启动；重启手机后通常要重新启动 Shizuku。
@@ -30,8 +39,8 @@
 需要 JDK 17 或更新版本，以及 Android SDK（compile SDK 35）。
 
 - 日常调试：`build.ps1`，输出 `app/build/outputs/apk/debug/app-debug.apk`。
-- 正式签名包：如果还没有正式签名密钥，可在 PowerShell 中运行 `keytool -genkeypair -v -keystore "$env:USERPROFILE\autoclose-release.jks" -alias autoclose -keyalg RSA -keysize 4096 -validity 10000`，按提示创建密钥；文件放在项目目录之外。然后运行 `./build-release.ps1`（本项目默认写入 `worlt/AutoClose` 更新源）。脚本会安全提示输入密钥口令，并运行单元测试、Release lint 和 Release 构建；签名包输出到 `app/build/outputs/apk/release/app-release.apk`。
-- Release 签名密钥必须长期保密并另行备份。以后所有升级包都必须继续使用同一密钥；密钥丢失后，已安装的用户将无法通过应用内更新升级。
+- 正式签名包：如果还没有正式签名密钥，可在 PowerShell 中运行 `keytool -genkeypair -v -keystore "$env:USERPROFILE\autoclose-release.jks" -alias autoclose -keyalg RSA -keysize 4096 -validity 10000`，按提示创建密钥；文件放在项目目录之外。然后运行 `./build-release.ps1`（本项目默认写入 `worlt/AutoClose` 更新源）。如果本机已有受 Windows 当前账户保护的签名配置，脚本会自动读取；否则安全提示输入密钥信息。脚本运行单元测试、Release lint 和 Release 构建；签名包输出到 `app/build/outputs/apk/release/app-release.apk`。
+- Release 签名密钥必须长期保密并另行备份。此电脑上的自动签名配置使用 Windows 当前账户加密，重装系统或换账户前需准备好密钥和口令备份。以后所有升级包都必须继续使用同一密钥；密钥丢失后，已安装的用户将无法通过应用内更新升级。
 - 如果设备当前安装的是以前的 Debug 包，而正式版改用新的 Release 签名，Android 会因签名不同拒绝覆盖。首次安装正式版前需要卸载旧 Debug 版（会清除本机应用数据）。从首个 Release 开始，持续使用同一 Release 密钥升级即可保留应用数据。
 
 ### GitHub 应用内更新
